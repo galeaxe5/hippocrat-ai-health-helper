@@ -1,3 +1,7 @@
+[build-system]
+requires = ["setuptools>=64", "wheel"]
+build-backend = "setuptools.build_meta"
+
 [project]
 name = "hippocrat-ai-health-helper"
 version = "0.1.0"
@@ -13,6 +17,9 @@ dependencies = [
 
 [project.scripts]
 hippocrat-health-helper = "backend.health_helper.server:run"
+
+[tool.setuptools.packages.find]
+include = ["backend*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

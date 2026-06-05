@@ -1,0 +1,1 @@
+ALTER TABLE treatment_items ADD COLUMN IF NOT EXISTS doctor_note TEXT NOT NULL DEFAULT '';

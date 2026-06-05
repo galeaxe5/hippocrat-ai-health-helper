@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Health Helper</title>
+    <link rel="stylesheet" href="/styles.css?v=20260604-single-answer" />
+  </head>
+  <body>
+    <header class="app-header">
+      <div>
+        <p class="eyebrow">AI Health Helper</p>
+        <h1>Твой личный Ассистент По Здоровью</h1>
+      </div>
+      <div class="header-actions">
+        <button class="refresh-button" id="refreshButton" type="button">Обновить данные</button>
+      </div>
+    </header>
+
+    <main class="app-layout">
+      <section class="main-column" aria-label="Рабочая область">
+        <section class="today-panel" aria-labelledby="todayTitle">
+          <div class="today-copy">
+            <p class="eyebrow">Обзор</p>
+            <h2 id="todayTitle">Коротко по хранилищу</h2>
+            <p id="todaySummary" class="today-summary">Загружаю обзор хранилища...</p>
+            <ul id="nextStepsList" class="next-steps"></ul>
+          </div>
+          <div class="today-actions">
+            <div class="review-queue-control">
+              <button class="secondary-button" id="reviewNextButton" type="button" aria-expanded="false" aria-controls="reviewQueuePanel">
+                Документы на проверку
+              </button>
+              <div class="review-queue-panel" id="reviewQueuePanel" hidden></div>
+            </div>
+          </div>
+          <div class="trust-row" aria-label="Контроль данных">
+            <div>
+              <strong>Локально</strong>
+              <span>Оригиналы и JSON остаются в вашем хранилище.</span>
+            </div>
+            <div>
+              <strong>Проверяемо</strong>
+              <span>Каждый вывод связан с документом и датой.</span>
+            </div>
+            <div>
+              <strong>Без диагноза</strong>
+              <span>Ассистент помогает подготовиться, но не заменяет врача.</span>
+            </div>
+          </div>
+        </section>
+
+        <details class="snapshot-panel" id="snapshotPanel">
+          <summary>
+            <span>Сводка хранилища</span>
+            <small>Документы, показатели и что требует проверки</small>
+          </summary>
+          <div class="snapshot-band" id="snapshotBand">
+            <div>
+              <span class="metric-label">Документы</span>
+              <strong id="documentsCount">0</strong>
+              <small>Всего загруженных медицинских файлов.</small>
+            </div>
+            <div>
+              <span class="metric-label">Показатели</span>
+              <strong id="observationsCount">0</strong>
+              <small>Извлеченные значения из анализов и документов.</small>
+            </div>
+            <div>
+              <span class="metric-label">Внимание</span>
+              <strong id="attentionCount">0</strong>
+              <small>Показатели вне референса или с важным сигналом.</small>
+            </div>
+            <div>
+              <span class="metric-label">Проверить</span>
+              <strong id="reviewCount">0</strong>
+              <small>Документы, где нужна ручная сверка данных.</small>
+            </div>
+          </div>
+        </details>
+
+        <section class="upload-section" aria-labelledby="uploadTitle">
+          <div>
+            <p class="eyebrow">Главное действие</p>
+            <h2 id="uploadTitle">Загрузить новый документ</h2>
+            <p class="section-copy">
+              Система сохранит оригинал, определит тип документа и положит его в нужную папку.
+            </p>
+          </div>
+          <form id="uploadForm" class="upload-form">
+            <input id="fileInput" name="file" type="file" accept=".pdf,.docx,.doc,.txt,.md,.png,.jpg,.jpeg,.heic,.zip" required />
+            <button class="primary-button" type="submit">Загрузить и разобрать</button>
+          </form>
+          <p class="status-line" id="uploadStatus" role="status"></p>
+        </section>
+
+        <section class="assistant-module" aria-labelledby="assistantModuleTitle">
+          <div class="assistant-scope-card active" id="assistantAllDataBlock">
+            <div>
+              <p class="eyebrow">AI-помощник</p>
+              <h2 id="assistantModuleTitle">Спросить AI-ассистента по здоровью</h2>
+              <p id="assistantContextLabel" class="section-copy">Можно задать общий вопрос о здоровье, образе жизни, симптомах или подготовке к врачу.</p>
+              <form class="assistant-card-form" id="globalAssistantForm">
+                <div class="voice-input-shell">
+                  <input
+                    id="globalAssistantInput"
+                    type="text"
+                    maxlength="500"
+                    placeholder="Например: как подготовиться к приему врача?"
+                  />
+                  <button class="voice-button" id="globalVoiceButton" type="button" aria-label="Задать общий вопрос голосом">
+                    <span class="mic-icon" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <button class="primary-button" type="submit">Спросить</button>
+                <label class="assistant-include-documents">
+                  <input id="generalIncludeDocuments" type="checkbox" />
+                  <span class="assistant-toggle-control" aria-hidden="true"></span>
+                  <span>
+                    <strong>Учитывать хранилище</strong>
+                    <small>Ответ будет смотреть мои документы</small>
+                  </span>
+                </label>
+              </form>
+            </div>
+            <button class="assistant-identity" id="assistantFocusButton" type="button" aria-label="Задать вопрос ассистенту" title="Перейти к строке вопроса">
+              <div class="assistant-character">
+                <span class="assistant-character-shadow"></span>
+                <span class="assistant-character-body"></span>
+                <span class="assistant-character-head"></span>
+                <span class="assistant-character-hair"></span>
+                <span class="assistant-character-eye left"></span>
+                <span class="assistant-character-eye right"></span>
+                <span class="assistant-character-smile"></span>
+                <span class="assistant-character-badge"></span>
+                <span class="assistant-character-pulse"></span>
+              </div>
+              <span>Задать вопрос ассистенту</span>
+            </button>
+          </div>
+          <div class="assistant-selected-document" id="assistantSelectedDocument">
+            <div>
+              <p class="eyebrow">AI-помощник</p>
+              <h2>Объяснить выбранный документ</h2>
+              <p class="section-copy">Выберите один или несколько документов в правом хранилище.</p>
+            </div>
+            <button class="assistant-identity" type="button" data-document-scope-action>
+              <span>Выбрать документы</span>
+            </button>
+          </div>
+          <div class="assistant-report-box" id="assistantReportBox" hidden>
+            <div class="assistant-report-heading">
+              <span class="field-label">Последний ответ</span>
+              <strong>Медицинское видение без диагноза и назначений</strong>
+            </div>
+            <form class="assistant-chat-form" id="assistantChatForm">
+              <label class="field-label" for="assistantQuestionInput">Уточняющий вопрос</label>
+              <div class="assistant-chat-row">
+                <div class="voice-input-shell">
+                  <input
+                    id="assistantQuestionInput"
+                    type="text"
+                    maxlength="500"
+                    placeholder="Например: что спросить у врача по этому анализу?"
+                  />
+                  <button class="voice-button" id="assistantVoiceButton" type="button" aria-label="Задать уточняющий вопрос голосом">
+                    <span class="mic-icon" aria-hidden="true"></span>
+                  </button>
+                </div>
+                <button class="primary-button" type="submit">Спросить</button>
+              </div>
+            </form>
+            <div id="assistantReportContent" class="assistant-report-content"></div>
+            <div class="assistant-history">
+              <span class="field-label">История по документу</span>
+              <div id="assistantHistoryList" class="assistant-history-list"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="treatment-module" aria-labelledby="treatmentTitle">
+          <div class="treatment-heading">
+            <div>
+              <p class="eyebrow">Медикаменты</p>
+              <h2 id="treatmentTitle">Время приема медикаментов</h2>
+              <p class="section-copy">
+                Расписание приема по времени: что принять, когда, зачем назначено и что осталось. Модуль не меняет лечение.
+              </p>
+            </div>
+            <div class="treatment-stats" aria-label="Сводка приема медикаментов">
+              <div>
+                <span class="metric-label">Приемов</span>
+                <strong id="treatmentTotalCount">0</strong>
+                <small>сегодня</small>
+              </div>
+              <div>
+                <span class="metric-label">Принято</span>
+                <strong id="treatmentTakenCount">0</strong>
+                <small>отмечено</small>
+              </div>
+              <div>
+                <span class="metric-label">Заканчивается</span>
+                <strong id="treatmentLowStockCount">0</strong>
+                <small>позиции</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="treatment-layout">
+            <form class="treatment-form" id="treatmentForm">
+              <label>
+                <span class="field-label">Название</span>
+                <input id="treatmentName" type="text" maxlength="80" placeholder="Например: витамин D" required />
+              </label>
+              <label>
+                <span class="field-label">Дозировка</span>
+                <input id="treatmentDose" type="text" maxlength="80" placeholder="Например: 1000 МЕ" />
+              </label>
+              <label class="treatment-doctor-note-field">
+                <span class="field-label">Комментарий врача</span>
+                <textarea
+                  id="treatmentDoctorNote"
+                  rows="3"
+                  maxlength="500"
+                  placeholder="Например: зачем назначено, особые условия приема, что контролировать."
+                ></textarea>
+              </label>
+              <label>
+                <span class="field-label">Время</span>
+                <input id="treatmentTime" type="time" required />
+              </label>
+              <label>
+                <span class="field-label">Остаток</span>
+                <input id="treatmentStock" type="number" min="0" step="1" placeholder="шт." />
+              </label>
+              <label class="treatment-reminder-option">
+                <input id="treatmentReminder" type="checkbox" />
+                <span>
+                  <strong>Напомнить в браузере</strong>
+                  <small>Сработает, когда приложение открыто.</small>
+                </span>
+              </label>
+              <button class="primary-button" type="submit">Добавить прием</button>
+              <p class="treatment-safety-note">Не отменяйте и не меняйте лекарства или дозировки без врача.</p>
+            </form>
+
+            <div class="treatment-list-panel">
+              <div class="treatment-list-heading">
+                <strong>Расписание приема</strong>
+                <small>Отмечайте факт приема, чтобы видеть порядок дня.</small>
+              </div>
+              <div class="treatment-list" id="treatmentList"></div>
+            </div>
+          </div>
+
+          <form class="treatment-note-form" id="treatmentNoteForm">
+            <label for="treatmentNote">
+              <span class="field-label">Самочувствие и вопросы врачу</span>
+            </label>
+            <textarea
+              id="treatmentNote"
+              rows="3"
+              maxlength="700"
+              placeholder="Например: после приема была сонливость; спросить врача, нормально ли это."
+            ></textarea>
+            <button class="secondary-button" type="submit">Сохранить заметку</button>
+          </form>
+        </section>
+
+        <section class="detail-section" aria-labelledby="detailTitle">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">Проверка данных</p>
+              <h2 id="detailTitle">Выбранный документ</h2>
+              <p class="section-copy" id="detailSubtitle">
+                Служебная сверка типа, даты, текста и показателей.
+              </p>
+            </div>
+            <button class="file-link" id="sourceFileLink" type="button" hidden>Открыть оригинал</button>
+          </div>
+          <div id="emptyDetail" class="empty-state">
+            <strong>Пока нет выбранного документа</strong>
+            <span>Загрузите файл или выберите документ из списка справа.</span>
+          </div>
+          <article id="documentDetail" class="document-detail" hidden>
+            <div class="summary-box">
+              <span class="field-label">Коротко</span>
+              <p id="documentSummary"></p>
+            </div>
+
+            <div class="review-actions">
+              <button class="secondary-button" id="assistantReportButton" type="button" hidden>Объяснить документ</button>
+              <button class="secondary-button" id="reviewButton" type="button">Подтвердить данные</button>
+              <span id="reviewHint">Подтверждайте только после проверки документа и показателей.</span>
+            </div>
+
+            <details class="document-service-panel">
+              <summary>Проверка и исправление данных</summary>
+              <div class="result-grid">
+                <div>
+                  <span class="field-label">Тип</span>
+                  <strong id="documentType"></strong>
+                  <button class="inline-edit-button" id="editDocumentTypeButton" type="button">Исправить тип</button>
+                  <div class="inline-edit-panel" id="documentTypeEditor" hidden></div>
+                </div>
+                <div>
+                  <span class="field-label">Папка</span>
+                  <strong id="documentFolder"></strong>
+                </div>
+                <div>
+                  <span class="field-label">Дата документа</span>
+                  <strong id="documentDate"></strong>
+                  <button class="inline-edit-button" id="editDocumentDateButton" type="button">Исправить дату</button>
+                  <div class="inline-edit-panel" id="documentDateEditor" hidden></div>
+                </div>
+                <div>
+                  <span class="field-label">Уверенность</span>
+                  <strong id="classificationConfidence"></strong>
+                </div>
+                <div>
+                  <span class="field-label">Проверка</span>
+                  <strong id="reviewStatus"></strong>
+                </div>
+                <div>
+                  <span class="field-label">Статус</span>
+                  <strong id="processingStatus"></strong>
+                </div>
+              </div>
+
+              <div class="verification-flow" id="verificationFlow"></div>
+
+              <div class="source-trace">
+                <div>
+                  <span class="field-label">Откуда данные</span>
+                  <strong id="sourceTraceFile"></strong>
+                </div>
+                <div>
+                  <span class="field-label">Дата источника</span>
+                  <strong id="sourceTraceDate"></strong>
+                </div>
+                <div>
+                  <span class="field-label">Уверенность</span>
+                  <strong id="sourceTraceConfidence"></strong>
+                </div>
+                <div>
+                  <span class="field-label">Контроль</span>
+                  <strong id="sourceTraceStatus"></strong>
+                </div>
+              </div>
+
+              <div class="visit-prep" id="visitPrepBox"></div>
+            </details>
+
+            <div id="warningsBox" class="warning-box" hidden></div>
+
+            <div class="table-wrap" id="observationsWrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Показатель</th>
+                    <th>Значение</th>
+                    <th>Референс</th>
+                    <th>Относительно нормы</th>
+                    <th>Проверено человеком</th>
+                  </tr>
+                </thead>
+                <tbody id="observationsTable"></tbody>
+              </table>
+            </div>
+
+            <details class="raw-json">
+              <summary>Технические данные JSON</summary>
+              <pre id="rawJson"></pre>
+            </details>
+          </article>
+        </section>
+      </section>
+
+      <aside class="side-column" aria-label="Документы">
+        <div class="side-heading">
+          <div>
+            <p class="eyebrow">Хранилище</p>
+            <h2>Документы</h2>
+          </div>
+        </div>
+        <div class="storage-selection-hint" id="storageSelectionHint" hidden></div>
+        <div id="documentsList" class="documents-list"></div>
+      </aside>
+    </main>
+
+    <dialog class="document-preview-dialog" id="documentPreviewDialog" aria-labelledby="documentPreviewTitle">
+      <div class="document-preview-header">
+        <div>
+          <span class="field-label">Оригинал документа</span>
+          <strong id="documentPreviewTitle">Документ</strong>
+        </div>
+        <div class="document-preview-actions">
+          <a class="file-link" id="documentPreviewOpenLink" href="#" target="_blank" rel="noreferrer">Открыть в новой вкладке</a>
+          <button class="secondary-button" id="documentPreviewCloseButton" type="button">Закрыть</button>
+        </div>
+      </div>
+      <div class="document-preview-body" id="documentPreviewBody"></div>
+    </dialog>
+
+    <script src="/app.js?v=20260604-single-answer"></script>
+  </body>
+</html>

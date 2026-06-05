@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hippocrat-postgres
+    environment:
+      POSTGRES_DB: aihh
+      POSTGRES_USER: aihh
+      POSTGRES_PASSWORD: aihh
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aihh -d aihh"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - ai_health_helper_postgres:/var/lib/postgresql/data
+
+  ai-health-helper:
+    build: .
+    container_name: hippocrat-ai-health-helper
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8787:8787"
+    environment:
+      AIHH_DATA_DIR: /data
+      AIHH_DATABASE_URL: postgresql://aihh:aihh@postgres:5432/aihh
+      AIHH_HOST: 0.0.0.0
+      AIHH_PORT: 8787
+      AIHH_OCR_LANGUAGES: rus+eng
+    volumes:
+      - ai_health_helper_data:/data
+
+volumes:
+  ai_health_helper_data:
+  ai_health_helper_postgres:

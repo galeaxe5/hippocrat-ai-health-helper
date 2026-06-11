@@ -1,10 +1,20 @@
 # Hippocrat AI Health Helper
 
+[![tests](https://github.com/galeaxe5/hippocrat-ai-health-helper/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/galeaxe5/hippocrat-ai-health-helper/actions/workflows/tests.yml)
+
 Hippocrat AI Health Helper is an open-source, privacy-first prototype for organizing medical documents and building safer health AI decision-support workflows.
 
 The project focuses on a narrow, practical problem: people often keep lab results, scans, discharge notes, prescriptions, and doctor letters as scattered files. Hippocrat helps turn those files into a searchable local health timeline with extracted text, document classification, lab observations, review status, and patient-facing explanations.
 
 Important: this project is decision support only. It does not diagnose, prescribe, replace clinicians, or change treatment plans.
+
+## Repository Status
+
+Current review target: the public `main` branch of this repository.
+
+Latest validated code commit before this README-only status update: [`2e30e8e1e47d2a1aef134dcbdbd5716dab8dbccd`](https://github.com/galeaxe5/hippocrat-ai-health-helper/commit/2e30e8e1e47d2a1aef134dcbdbd5716dab8dbccd).
+
+GitHub Actions validation: [`tests #2`](https://github.com/galeaxe5/hippocrat-ai-health-helper/actions/runs/27033865669) completed successfully on `main`. The badge above points to the current `main` workflow status.
 
 ## What It Does
 
